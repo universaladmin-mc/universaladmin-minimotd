@@ -42,6 +42,7 @@ minimotd:
   audit:
     "on": "ein"
     "off": "aus"
+    unknown: "unbekannt"
   command:
     usage: "[status|maintenance <on|off>|end <Zeit|none>|reload]"
     description: "Wartung und Spielerzahl in der Serverliste, und MiniMOTD."
@@ -66,6 +67,8 @@ minimotd:
       no-names: "<gray>Keine Namen"
       no-answer: "<red>Der Server antwortet auf seine eigene Anfrage nicht."
       problem: "<dark_gray>{0}"
+      proxy-protocol-1: "<yellow>In der config/paper-global.yml ist proxy-protocol an."
+      proxy-protocol-2: "<yellow>Dann antwortet der Server nur dem Proxy davor."
       proxy-1: "<yellow>Spieler verbinden sich über einen Proxy."
       proxy-2: "<yellow>Sie sehen dessen Eintrag in der Serverliste, nicht diesen."
     during:

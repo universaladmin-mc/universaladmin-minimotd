@@ -1,12 +1,17 @@
 package dev.universaladmin.minimotd;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.Gson;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.junit.jupiter.api.Test;
 
@@ -64,6 +69,42 @@ class MaintenanceTextTest {
     void whatStandsInPlaceOfTheCountHasColourCodes() {
         assertEquals(Optional.of("\u00a7cMaintenance"),
                 text.insteadOfCount(new MaintenanceText.Texts("", "", "", "<red>Maintenance"), NOTHING, NOW));
+    }
+
+    /** The game refuses the whole answer for some of them, and the server looks as if it was off. */
+    @Test
+    void whatCannotBeClickedInAServerListIsLeftOut() {
+        for (String tag : List.of("<click:open_file:/etc/passwd>", "<click:change_page:2>",
+                "<click:open_url:'https://example.net'>", "<hover:show_item:nonsense_item:1>", "<hover:show_text:Hello>", "<insert:abc>",
+                "<head:ANameThatIsTooLong>", "<lang:block.minecraft.stone:'<hover:show_item:nonsense_item:1>1'>")) {
+            Component lines = text.lines(new MaintenanceText.Texts("<gold>" + tag + "New world", "<red>" + tag + "Soon", "", ""),
+                    NOTHING, NOW).orElseThrow();
+
+            String sent = GsonComponentSerializer.gson().serialize(lines);
+            assertTrue(sent.contains("New world") && sent.contains("Soon") && sent.contains("gold") && sent.contains("red"), sent);
+            for (String refused : List.of("click", "hover", "insert", "\"ANameThatIsTooLong\"")) {
+                assertFalse(sent.contains(refused), sent);
+            }
+        }
+        assertTrue(GsonComponentSerializer.gson().serialize(text.lines(new MaintenanceText.Texts("<head:Notch>", "", "", ""),
+                NOTHING, NOW).orElseThrow()).contains("Notch"));
+    }
+
+    /** The game sends no more than 32,767 characters, the server's icon among them. */
+    @Test
+    void aTextThatIsTooLongForTheAnswerIsCut() {
+        for (String long1 : List.of("x".repeat(40_000), "\u2764".repeat(40_000), "\"<&".repeat(5_000),
+                "<gradient:red:blue><bold>" + "ab".repeat(700))) {
+            MaintenanceText.Texts texts = new MaintenanceText.Texts(long1, long1, "", long1);
+
+            Component lines = text.lines(texts, NOTHING, NOW).orElseThrow();
+            String instead = text.insteadOfCount(texts, NOTHING, NOW).orElseThrow();
+            int length = new Gson().toJson(GsonComponentSerializer.gson().serializeToTree(lines)).length() + new Gson().toJson(instead).length();
+            assertTrue(length <= 10_000, length + " characters for " + long1.substring(0, 30));
+            assertEquals(2, plain(texts, NOTHING).split("\n").length);
+        }
+        assertEquals(NamedTextColor.RED, TextLines.of(text.lines(new MaintenanceText.Texts("<gradient:red:blue>" + "ab".repeat(60), "", "", ""),
+                NOTHING, NOW).orElseThrow()).getFirst().children().getFirst().color(), "this one fits");
     }
 
     @Test

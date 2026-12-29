@@ -50,6 +50,11 @@ final class TimeWords {
         return format(at, today ? "minimotd.time.clock" : "minimotd.time.date");
     }
 
+    /** The same, always with the date. */
+    String date(Instant moment) {
+        return format(moment.atZone(zone), "minimotd.time.date");
+    }
+
     private String format(ZonedDateTime at, String pattern) {
         try {
             return DateTimeFormatter.ofPattern(text(pattern)).format(at);

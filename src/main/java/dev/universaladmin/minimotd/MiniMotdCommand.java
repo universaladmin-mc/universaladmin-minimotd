@@ -67,7 +67,8 @@ final class MiniMotdCommand extends BaseAdminCommand {
         if (maintenance) {
             end(invocation);
         }
-        invocation.line("minimotd.gui.vanished.online", String.valueOf(list.vanishedOnline().getAsInt()));
+        list.vanishedOnlineFor(invocation::hasPermission).ifPresent(
+                vanished -> invocation.line("minimotd.gui.vanished.online", String.valueOf(vanished)));
         list.miniMotd().version().ifPresentOrElse(
                 version -> invocation.line("minimotd.gui.minimotd.running", version),
                 () -> invocation.line("minimotd.gui.minimotd.missing"));

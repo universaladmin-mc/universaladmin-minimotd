@@ -40,6 +40,8 @@ final class MiniMotdActions {
     static final PermissionNode END_PERMISSION = node("end");
     static final PermissionNode RELOAD_PERMISSION = node("reload");
 
+    private static final List<String> WENT_WRONG = List.of("fail", "error", "unknown");
+
     private static final String MODULE = MiniMotdModule.ID.key().name();
 
     private MiniMotdActions() {
@@ -80,12 +82,15 @@ final class MiniMotdActions {
         return ActionDefinition.builder(new SetEnd(notes, maintenance, words, clock))
                 .permission(END_PERMISSION)
                 .module(MODULE)
-                .auditSummary(typed -> "Expected end of the maintenance: " + typed)
-                .auditArgs(typed -> List.of(typed.isBlank() ? "-" : typed))
-                .auditDetails((typed, result) -> result instanceof ActionResult.Success<EndTime> success
-                        ? AuditDetails.builder().newValue(String.valueOf(success.value().at())).build()
-                        : AuditDetails.EMPTY)
+                .auditSummary(typed -> "Expected end of the maintenance: " + forTheLog(typed, words, clock).orElse("unknown"))
+                .auditArgs(typed -> List.of(forTheLog(typed, words, clock).orElse("text:minimotd.audit.unknown")))
                 .build();
+    }
+
+    /** Somebody reads it days later, so with the date. Empty for "nobody knows". */
+    private static Optional<String> forTheLog(String typed, TimeWords words, Clock clock) {
+        Optional<EndTime> end = EndTime.parse(typed, clock.instant(), clock.getZone());
+        return end.isEmpty() ? Optional.of(typed) : end.map(EndTime::at).map(words::date);
     }
 
     static ActionDefinition<Void, Void> reload(UniversalAdmin platform, MiniMotd miniMotd) {
@@ -230,9 +235,10 @@ final class MiniMotdActions {
         }
     }
 
-    /** MiniMOTD says what went wrong only in words. */
+    /** What went wrong is only said in words: by MiniMOTD, or by the server if the command does not work at all. */
     static ActionResult<Void> result(List<String> said) {
-        boolean done = !said.isEmpty() && said.stream().noneMatch(line -> line.toLowerCase(Locale.ROOT).contains("fail"));
+        boolean done = !said.isEmpty() && said.stream().map(line -> line.toLowerCase(Locale.ROOT))
+                .noneMatch(line -> WENT_WRONG.stream().anyMatch(line::contains));
         return done
                 ? ActionResult.success(null, MessageKey.of("minimotd.result.reload"))
                 : ActionResult.failure(FailureReason.INTERNAL_ERROR, MessageKey.of("minimotd.error.reload"),

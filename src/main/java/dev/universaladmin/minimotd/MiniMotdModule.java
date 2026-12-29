@@ -4,6 +4,7 @@ import dev.universaladmin.audit.AuditEvent;
 import dev.universaladmin.audit.AuditEventType;
 import dev.universaladmin.core.UniversalAdmin;
 import dev.universaladmin.gui.GuiGlass;
+import dev.universaladmin.minimotd.MaintenanceNotes.Scope;
 import dev.universaladmin.module.GuiIcon;
 import dev.universaladmin.module.MenuGroup;
 import dev.universaladmin.module.Module;
@@ -20,7 +21,7 @@ import java.net.InetSocketAddress;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
@@ -40,10 +41,12 @@ final class MiniMotdModule implements Module {
     private static final long ONE_SECOND = 20L;
 
     /** Maintenance is switched on and off with these - by hand, from the menu or by the schedule. */
-    private static final Set<AuditEventType> MAINTENANCE_STARTS = Set.of(
-            AuditEventType.core("server.maintenance.enable"), AuditEventType.core("server.maintenance.network.enable"));
-    private static final Set<AuditEventType> MAINTENANCE_ENDS = Set.of(
-            AuditEventType.core("server.maintenance.disable"), AuditEventType.core("server.maintenance.network.disable"));
+    private static final Map<AuditEventType, Scope> MAINTENANCE_STARTS = Map.of(
+            AuditEventType.core("server.maintenance.enable"), Scope.SERVER,
+            AuditEventType.core("server.maintenance.network.enable"), Scope.NETWORK);
+    private static final Map<AuditEventType, Scope> MAINTENANCE_ENDS = Map.of(
+            AuditEventType.core("server.maintenance.disable"), Scope.SERVER,
+            AuditEventType.core("server.maintenance.network.disable"), Scope.NETWORK);
 
     private static final ModuleDescriptor DESCRIPTOR = ModuleDescriptor.builder(ID, "MiniMOTD")
             .description("MiniMOTD: maintenance in the server list, vanished players not.")
@@ -91,7 +94,8 @@ final class MiniMotdModule implements Module {
         icon.refresh();
         MiniMotd miniMotd = new MiniMotd(server);
         OwnEntry entry = new OwnEntry(
-                () -> ServerListPing.ask(ownAddress(server), protocol(server)), platform.scheduler(), Instant::now);
+                () -> ServerListPing.ask(ownAddress(server), protocol(server)),
+                () -> PaperFile.onlyForProxies(Path.of("config", "paper-global.yml")), platform.scheduler(), Instant::now);
         ServerList list = new ServerList(platform.settings(), maintenance, vanishedOnline, notes, text, words, entry, icon,
                 miniMotd, server.getServerConfig().isProxyEnabled());
 
@@ -111,13 +115,19 @@ final class MiniMotdModule implements Module {
         context.registerCommand(new MiniMotdCommand(page, list));
 
         context.subscribeAudit(event -> follow(notes, maintenance, event));
+        boolean looksAfterTheServerListItself = ApiVersion.atLeast("2.5");
+        Predicate<UUID> hidden = vanished;
+        if (!looksAfterTheServerListItself) {
+            VanishedPlayers players = new VanishedPlayers(server, vanished, System::nanoTime);
+            context.registerListener(players);
+            hidden = players::hidden;
+        }
         context.registerListener(new ServerListListener(
-                server, platform.settings(), vanished, maintenance, text, notes, icon, ApiVersion.atLeast("2.5")));
+                platform.settings(), hidden, maintenance, text, notes, icon, looksAfterTheServerListItself));
         // For the network it may also be switched on another server: nothing tells about that here.
         context.resources().task(server.getScheduler().runTaskTimer(platform.plugin(), () -> {
-            boolean on = maintenance.getAsBoolean();
-            notes.watch(on, clock.instant());
-            if (on) {
+            notes.watch(maintenance, clock.instant());
+            if (maintenance.getAsBoolean()) {
                 icon.refresh();
             }
         }, ONE_SECOND, ONE_SECOND));
@@ -128,18 +138,17 @@ final class MiniMotdModule implements Module {
     }
 
     /**
-     * Without a reason UniversalAdmin keeps the last one, with an empty one it
-     * forgets it. The one of an earlier maintenance is gone here either way:
-     * visitors would take it for today's.
+     * Without a reason UniversalAdmin keeps the one of the last maintenance.
+     * That one is gone here: visitors would take it for today's.
      */
     static void follow(MaintenanceNotes notes, BooleanSupplier maintenance, AuditEvent event) {
         if (!event.success()) {
             return;
         }
-        if (MAINTENANCE_STARTS.contains(event.type()) && event.reason() != null) {
-            notes.change(info -> info.withReason(event.reason()));
-        } else if (MAINTENANCE_ENDS.contains(event.type()) && !maintenance.getAsBoolean()) {
-            notes.change(over -> MaintenanceInfo.NONE);
+        if (MAINTENANCE_STARTS.containsKey(event.type())) {
+            notes.begun(MAINTENANCE_STARTS.get(event.type()), event.reason());
+        } else if (MAINTENANCE_ENDS.containsKey(event.type())) {
+            notes.ended(MAINTENANCE_ENDS.get(event.type()), maintenance.getAsBoolean());
         }
     }
 

@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import dev.universaladmin.action.ActionResult;
+import dev.universaladmin.action.AuditDetails;
+import dev.universaladmin.localization.MessageKey;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -48,6 +50,27 @@ class MiniMotdActionsTest {
         assertFailure("minimotd.error.reload",
                 MiniMotdActions.result(List.of("[MiniMOTD] Failed to reload MiniMOTD. Ensure there are no errors in your config files.")));
         assertFailure("minimotd.error.reload", MiniMotdActions.result(List.of()));
+        assertFailure("minimotd.error.reload", MiniMotdActions.result(
+                List.of("Unknown or incomplete command, see below for error", "minimotd reload<--[HERE]")));
+        assertFailure("minimotd.error.reload", MiniMotdActions.result(
+                List.of("An unexpected error occurred trying to execute that command")));
+    }
+
+    /** The log is read days later: "2h" or a time without a date say nothing then. */
+    @Test
+    void theAuditLogSaysWhenAndNotWhatWasTyped() {
+        Clock clock = Clock.fixed(NOW, ZoneId.of("Europe/Berlin"));
+        var setEnd = MiniMotdActions.setEnd(null, () -> true, new TimeWords(Texts.in("en_US"), clock.getZone()), clock);
+
+        assertEquals(List.of("2026-12-29, 15:00"), setEnd.auditArgs().apply("2h"));
+        assertEquals(List.of("2026-12-30, 09:15"), setEnd.auditArgs().apply("9:15"));
+        assertEquals("Expected end of the maintenance: 2026-12-29, 15:00", setEnd.auditSummary().apply("2h"));
+        for (String unknown : List.of("none", "", "-")) {
+            assertEquals(List.of("text:minimotd.audit.unknown"), setEnd.auditArgs().apply(unknown));
+            assertEquals("Expected end of the maintenance: unknown", setEnd.auditSummary().apply(unknown));
+        }
+        ActionResult<EndTime> done = ActionResult.success(new EndTime(null), MessageKey.of("minimotd.result.end-unknown"));
+        assertEquals(AuditDetails.EMPTY, setEnd.auditDetails().apply("none", done), "the sentence has it already");
     }
 
     private static void assertFailure(String key, ActionResult<?> result) {

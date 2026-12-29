@@ -10,7 +10,6 @@ import java.time.ZoneId;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 /**
  * What the server list says during maintenance: the lines from the settings
@@ -45,15 +44,14 @@ final class MaintenanceText {
             return Optional.empty();
         }
         // Line by line: a colour the first one does not close ends with it.
-        return Optional.of(Component.textOfChildren(
-                line(texts.line1(), info, now), Component.newline(), line(second, info, now)));
+        return Optional.of(ListText.lines(line(texts.line1(), info, now), line(second, info, now)));
     }
 
     /** A plain text with colour codes: the client takes nothing else in this place. */
     Optional<String> insteadOfCount(Texts texts, MaintenanceInfo info, Instant now) {
         return texts.insteadOfCount().isBlank()
                 ? Optional.empty()
-                : Optional.of(LegacyComponentSerializer.legacySection().serialize(line(texts.insteadOfCount(), info, now)));
+                : Optional.of(ListText.withCodes(line(texts.insteadOfCount(), info, now)));
     }
 
     private Component line(String text, MaintenanceInfo info, Instant now) {

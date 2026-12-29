@@ -67,7 +67,7 @@ final class ServerListPage extends AbstractGuiPage {
         GuiRows.place(context.view(), viewer, 1, 0, GuiGlass.ORANGE, text("minimotd.gui.row.maintenance"),
                 List.of(showMaintenance(viewer), texts(viewer), end(viewer), GuiButton.display(icon())));
         GuiRows.place(context.view(), viewer, 2, 0, GuiGlass.LIGHT_BLUE, text("minimotd.gui.row.vanished"),
-                List.of(GuiButton.display(vanished())));
+                List.of(GuiButton.display(vanished(viewer))));
         GuiRows.place(context.view(), viewer, 3, 0, GuiGlass.YELLOW, text("minimotd.gui.row.minimotd"), miniMotd());
     }
 
@@ -78,6 +78,9 @@ final class ServerListPage extends AbstractGuiPage {
         OwnEntry.Answer answer = list.entry().latest();
         if (answer == null) {
             lore.add(text("gui.loading"));
+        } else if (answer.onlyForProxies()) {
+            lore.add(text("minimotd.gui.now.proxy-protocol-1"));
+            lore.add(text("minimotd.gui.now.proxy-protocol-2"));
         } else if (answer.entry() == null) {
             lore.add(text("minimotd.gui.now.no-answer"));
             lore.add(text("minimotd.gui.now.problem", answer.problem()));
@@ -141,9 +144,11 @@ final class ServerListPage extends AbstractGuiPage {
     }
 
     /** Only to look at: they are always left out. */
-    private GuiItem vanished() {
-        return GuiItem.of(Material.ENDER_EYE, text("minimotd.gui.vanished.name"), List.of(text("minimotd.gui.vanished.hint"),
-                text("minimotd.gui.vanished.online", String.valueOf(list.vanishedOnline().getAsInt()))));
+    private GuiItem vanished(Player viewer) {
+        List<Component> lore = new ArrayList<>(List.of(text("minimotd.gui.vanished.hint")));
+        list.vanishedOnlineFor(node -> viewer.hasPermission(node.value())).ifPresent(
+                vanished -> lore.add(text("minimotd.gui.vanished.online", String.valueOf(vanished))));
+        return GuiItem.of(Material.ENDER_EYE, text("minimotd.gui.vanished.name"), lore);
     }
 
     private GuiButton texts(Player viewer) {

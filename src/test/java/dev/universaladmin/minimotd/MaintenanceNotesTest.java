@@ -41,12 +41,12 @@ class MaintenanceNotesTest {
 
     @Test
     void isForgottenWhenTheMaintenanceIsOver() {
-        notes.watch(true, START.plusSeconds(1));
+        notes.watch(() -> true, START.plusSeconds(1));
         notes.change(info -> info.withEnd(END));
-        notes.watch(true, START.plusSeconds(2));
+        notes.watch(() -> true, START.plusSeconds(2));
         assertEquals(END, notes.current().end());
 
-        notes.watch(false, START.plusSeconds(3));
+        notes.watch(() -> false, START.plusSeconds(3));
 
         assertEquals(MaintenanceInfo.NONE, notes.current());
         assertFalse(Files.exists(file));
@@ -57,10 +57,10 @@ class MaintenanceNotesTest {
         notes.change(info -> info.withEnd(END));
         MaintenanceNotes again = started();
 
-        again.watch(false, START.plusSeconds(1));
+        again.watch(() -> false, START.plusSeconds(1));
         assertEquals(END, again.current().end(), "still loading");
 
-        again.watch(false, START.plus(MaintenanceNotes.PATIENCE).plusSeconds(1));
+        again.watch(() -> false, START.plus(MaintenanceNotes.PATIENCE).plusSeconds(1));
         assertEquals(MaintenanceInfo.NONE, again.current(), "it was switched off while the server was down");
     }
 
@@ -99,6 +99,63 @@ class MaintenanceNotesTest {
 
         MiniMotdModule.follow(notes, () -> false, event("server.maintenance.disable", null, true));
         assertEquals(MaintenanceInfo.NONE, notes.current());
+    }
+
+    /** Off and on again within a second: when the news of the first arrive, there is maintenance already. */
+    @Test
+    void whatWasSaidAboutTheLastOneDoesNotHoldForTheNext() {
+        MiniMotdModule.follow(notes, () -> true, event("server.maintenance.enable", "first", true));
+        notes.change(info -> info.withEnd(END));
+        notes.watch(() -> true, START.plusSeconds(1));
+
+        MiniMotdModule.follow(notes, () -> true, event("server.maintenance.disable", null, true));
+        MiniMotdModule.follow(notes, () -> true, event("server.maintenance.enable", null, true));
+        assertEquals(MaintenanceInfo.NONE, notes.current());
+
+        notes.change(info -> info.withEnd(END));
+        MiniMotdModule.follow(notes, () -> true, event("server.maintenance.disable", null, true));
+        MiniMotdModule.follow(notes, () -> true, event("server.maintenance.enable", "second", true));
+        assertEquals(new MaintenanceInfo("second", null), notes.current());
+    }
+
+    @Test
+    void theSameAlsoHoldsForOneFromBeforeARestart() {
+        notes.change(info -> info.withReason("first").withEnd(END));
+        MaintenanceNotes again = started();
+        again.watch(() -> true, START.plusSeconds(1));
+        assertEquals("first", again.current().reason());
+
+        MiniMotdModule.follow(again, () -> true, event("server.maintenance.disable", null, true));
+        MiniMotdModule.follow(again, () -> true, event("server.maintenance.enable", null, true));
+
+        assertEquals(MaintenanceInfo.NONE, again.current());
+    }
+
+    @Test
+    void whileThereIsMaintenanceAnyWayItStays() {
+        MaintenanceInfo said = new MaintenanceInfo("first", END);
+        MiniMotdModule.follow(notes, () -> true, event("server.maintenance.enable", "first", true));
+        notes.change(info -> info.withEnd(END));
+
+        // Switched on once more, then the network as well, then this server off and on again.
+        MiniMotdModule.follow(notes, () -> true, event("server.maintenance.enable", null, true));
+        assertEquals(said, notes.current());
+        MiniMotdModule.follow(notes, () -> true, event("server.maintenance.network.enable", null, true));
+        assertEquals(said, notes.current());
+        MiniMotdModule.follow(notes, () -> true, event("server.maintenance.disable", null, true));
+        MiniMotdModule.follow(notes, () -> true, event("server.maintenance.enable", null, true));
+        assertEquals(said, notes.current());
+    }
+
+    /** Nothing tells about that here, it only shows. */
+    @Test
+    void theNetworkMayHaveBeenPutIntoMaintenanceOnAnotherServer() {
+        notes.watch(() -> true, START.plusSeconds(1));
+        notes.change(info -> info.withEnd(END));
+
+        MiniMotdModule.follow(notes, () -> true, event("server.maintenance.enable", null, true));
+
+        assertEquals(END, notes.current().end());
     }
 
     private MaintenanceNotes started() {

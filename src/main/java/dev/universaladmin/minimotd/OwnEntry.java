@@ -3,6 +3,7 @@ package dev.universaladmin.minimotd;
 import dev.universaladmin.scheduler.TaskScheduler;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -19,11 +20,16 @@ final class OwnEntry {
         ListEntry ask() throws Exception;
     }
 
-    /** @param entry {@code null} if the server did not answer; {@code problem} says why then */
-    record Answer(ListEntry entry, String problem) {
+    /**
+     * @param entry          {@code null} if the server did not answer
+     * @param problem        why it did not
+     * @param onlyForProxies it does not answer because it only talks to a proxy
+     */
+    record Answer(ListEntry entry, String problem, boolean onlyForProxies) {
     }
 
     private final Ping ping;
+    private final BooleanSupplier onlyForProxies;
     private final TaskScheduler scheduler;
     private final Supplier<Instant> clock;
 
@@ -32,8 +38,10 @@ final class OwnEntry {
     private Instant askedAt = Instant.EPOCH;
     private boolean asking;
 
-    OwnEntry(Ping ping, TaskScheduler scheduler, Supplier<Instant> clock) {
+    /** @param onlyForProxies whether the server only talks to a proxy; may block, asked if there is no answer */
+    OwnEntry(Ping ping, BooleanSupplier onlyForProxies, TaskScheduler scheduler, Supplier<Instant> clock) {
         this.ping = ping;
+        this.onlyForProxies = onlyForProxies;
         this.scheduler = scheduler;
         this.clock = clock;
     }
@@ -60,9 +68,9 @@ final class OwnEntry {
     private void ask() {
         Answer answer;
         try {
-            answer = new Answer(ping.ask(), null);
+            answer = new Answer(ping.ask(), null, false);
         } catch (Exception e) {
-            answer = new Answer(null, String.valueOf(e.getMessage()));
+            answer = new Answer(null, String.valueOf(e.getMessage()), onlyForProxies.getAsBoolean());
         }
         synchronized (this) {
             latest = answer;
