@@ -2,6 +2,14 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.0.1] - 2026-12-30
+
+### Fixed
+
+- Whoever has the page "Server list" open and loses
+  `universaladmin.minimotd.view` can no longer go on using it: the menu closes
+  within a second (UniversalAdmin 2.5 or newer).
+
 ## [1.0.0] - 2026-12-29
 
 ### Added

@@ -48,6 +48,11 @@ final class ServerListPage extends AbstractGuiPage {
     }
 
     @Override
+    protected boolean mayOpen(Player viewer) {
+        return viewer.hasPermission(MiniMotdActions.VIEW_PERMISSION.value());
+    }
+
+    @Override
     protected Component title(Player viewer) {
         return text("minimotd.gui.title");
     }
