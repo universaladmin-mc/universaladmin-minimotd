@@ -99,13 +99,11 @@ final class MiniMotdModule implements Module {
         permission(context, MiniMotdActions.MAINTENANCE_PERMISSION, "Switch the maintenance text in the server list on and off");
         permission(context, MiniMotdActions.TEXTS_PERMISSION, "Change the maintenance text in the server list");
         permission(context, MiniMotdActions.END_PERMISSION, "Say when the maintenance should be over");
-        permission(context, MiniMotdActions.VANISHED_PERMISSION, "Switch the hiding of vanished players in the server list");
         permission(context, MiniMotdActions.RELOAD_PERMISSION, "Reload MiniMOTD");
 
         context.registerAction(MiniMotdActions.showMaintenance(platform));
         context.registerAction(MiniMotdActions.setTexts(platform));
         context.registerAction(MiniMotdActions.setEnd(notes, maintenance, words, clock));
-        context.registerAction(MiniMotdActions.hideVanished(platform));
         context.registerAction(MiniMotdActions.reload(platform, miniMotd));
 
         ServerListPage page = new ServerListPage(platform, list);
@@ -113,7 +111,8 @@ final class MiniMotdModule implements Module {
         context.registerCommand(new MiniMotdCommand(page, list));
 
         context.subscribeAudit(event -> follow(notes, maintenance, event));
-        context.registerListener(new ServerListListener(server, platform.settings(), vanished, maintenance, text, notes, icon));
+        context.registerListener(new ServerListListener(
+                server, platform.settings(), vanished, maintenance, text, notes, icon, ApiVersion.atLeast("2.5")));
         // For the network it may also be switched on another server: nothing tells about that here.
         context.resources().task(server.getScheduler().runTaskTimer(platform.plugin(), () -> {
             boolean on = maintenance.getAsBoolean();

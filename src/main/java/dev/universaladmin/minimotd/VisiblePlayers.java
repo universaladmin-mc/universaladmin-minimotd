@@ -44,15 +44,13 @@ final class VisiblePlayers {
     }
 
     /**
-     * What to show for {@code reported}, the count so far. If another plugin
-     * has left the vanished players out already, they are not taken off
-     * twice; if one has put the players of a whole network in, they are taken
-     * off that number.
+     * What to show for {@code reported}, the count so far. Worked out from
+     * who is here, so nobody is taken off twice if something else has left
+     * the vanished players out already. More than there are on this server is
+     * a number of another plugin's own, the network's for example, and stays.
      */
     int count(int reported) {
-        return reported <= online
-                ? Math.min(reported, visible.size())
-                : reported - (online - visible.size());
+        return reported > online ? reported : Math.min(reported, visible.size());
     }
 
     /**

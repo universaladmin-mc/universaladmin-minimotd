@@ -31,8 +31,8 @@ class VisiblePlayersTest {
     }
 
     @Test
-    void theyAreAlsoTakenOffTheCountOfAWholeNetwork() {
-        assertEquals(119, among(admin).count(120));
+    void theCountOfAWholeNetworkStays() {
+        assertEquals(120, among(admin).count(120));
     }
 
     @Test

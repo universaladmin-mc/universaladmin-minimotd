@@ -21,10 +21,11 @@ the free all-in-one admin plugin for Paper.
 - **Menu:** `/admin` > *Server list* shows the entry as players see it now and
   as it looks during maintenance, and changes everything below.
 
-Without this extension the two plugins do not know of each other:
-UniversalAdmin leaves the entry of a Paper server alone, so MiniMOTD goes on
-showing its usual text during maintenance, and counts and names vanished
-staff.
+Without this extension the two plugins do not know of each other: MiniMOTD
+goes on showing its usual text during maintenance. UniversalAdmin 2.5 and
+newer leave vanished players out themselves and put "Maintenance" in place of
+the player count; older versions leave the entry of a Paper server alone, so
+that vanished staff are counted and named.
 
 MiniMOTD keeps its own files: the usual text, icons and player limit are still
 set in `plugins/MiniMOTD/main.conf`. If MiniMOTD is not installed, the
@@ -55,7 +56,10 @@ in UniversalAdmin's `config.yml`:
 | `minimotd.maintenance.line-2` | `<gray>We will be back soon.` | Second line |
 | `minimotd.maintenance.line-2-with-end` | `<gray>Back in about <white><remaining>` | Second line while the expected end is known. Empty: always the other one |
 | `minimotd.maintenance.instead-of-player-count` | `<red>Maintenance` | In place of the player count. Empty: the player count stays |
-| `minimotd.hide-vanished` | `true` | Keeps vanished players out of the count and the names |
+
+With this extension only these settings count: `maintenance.show-in-server-list`
+of UniversalAdmin 2.5 and newer has no effect. Vanished players are always
+left out; there is no setting for it.
 
 The texts are [MiniMessage](https://docs.papermc.io/adventure/minimessage/format/),
 as in MiniMOTD. Until you change them they are in the server's language
@@ -91,7 +95,6 @@ if it had another version. Staff can still click *Join Server*.
 | `/admin minimotd status` | What is on, and the maintenance text |
 | `/admin minimotd maintenance <on\|off>` | The maintenance text in the server list |
 | `/admin minimotd end <time\|none>` | When maintenance should be over: `2h30m`, `18:30`, `none` |
-| `/admin minimotd vanished <on\|off>` | Hiding vanished players in the server list |
 | `/admin minimotd reload` | Makes MiniMOTD read its files again |
 
 `/minimotd` stays MiniMOTD's own command. Maintenance itself is switched with
@@ -108,7 +111,6 @@ permissions of extensions: give them with your permission plugin.
 | `universaladmin.minimotd.maintenance` | Switch the maintenance text on and off |
 | `universaladmin.minimotd.texts` | Change the maintenance text |
 | `universaladmin.minimotd.end` | Set the expected end |
-| `universaladmin.minimotd.vanished` | Switch the hiding of vanished players |
 | `universaladmin.minimotd.reload` | Reload MiniMOTD |
 
 Every change is in UniversalAdmin's audit log.
@@ -123,9 +125,10 @@ a proxy.
 - **Maintenance:** UniversalAdmin's own plugin for the proxy answers with its
   maintenance text (`maintenance-check.motd` in its `config.yml`) while the
   *network* is in maintenance. If MiniMOTD is installed on the proxy too,
-  going by the source of both, it writes its text over that one on Velocity;
-  "Maintenance" in place of the player count stays. On BungeeCord it depends
-  on the start which of the two wins.
+  use version 2.5 or newer of that plugin: going by the source of both, it
+  answers after MiniMOTD. Before 2.5 MiniMOTD writes its text over that one
+  on Velocity, and only "Maintenance" in place of the player count stays; on
+  BungeeCord it depends on the start which of the two wins.
 - **Vanished players:** MiniMOTD on the proxy counts and names every player
   the proxy knows. This extension cannot change that.
 - Velocity can pass the entry of a server on (`ping-passthrough` in
@@ -168,6 +171,12 @@ after 2.2.5) and checked with 2.2.5 on a server:
   (`disable-player-list-hover`) or hides the count (`hide-player-count`), and
   never touches the version. So this extension has one handler before it
   (`LOWEST`, vanished players) and one after it (`HIGHEST`, maintenance).
+- **UniversalAdmin 2.5** does the first itself (`LOWEST`) and puts its own
+  maintenance text in before MiniMOTD (`LOW`). This extension then leaves the
+  players to it, and takes that text out again right after it, also at `LOW`:
+  UniversalAdmin registers its listeners first. The count is worked out from
+  who is on the server, not by taking players off a number - so nobody is
+  taken off twice, whatever has been there before.
 - **The count.** MiniMOTD starts from `event.getNumPlayers()`
   (`PingListener.java:48`) and works everything else out from that
   (`MOTDConfig.modifyPlayerCount`). Correcting the number before it is enough
@@ -186,8 +195,9 @@ after 2.2.5) and checked with 2.2.5 on a server:
   proxy starts (`MiniMOTDVelocity.java:88`), after those of the plugins' main
   classes, and sets the description from its own configuration
   (`platform/velocity/.../PingListener.java:55`, `:95`); at the same priority
-  Velocity calls listeners in that order. On BungeeCord both listen at the
-  normal priority, and the order between them is not defined.
+  Velocity calls listeners in that order. On BungeeCord it listens at the
+  normal priority; between two of the same priority the order is not defined.
+  UniversalAdmin's proxy plugins answer at a later priority from 2.5 on.
 
 The page *Server list* shows what the server really answers: it pings its own
 port, as the game does.

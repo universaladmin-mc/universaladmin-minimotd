@@ -39,7 +39,7 @@ class PluginFilesTest {
     @Test
     void everyActionHasASentenceForTheAuditLog() {
         for (ActionId action : List.of(MiniMotdActions.SHOW_MAINTENANCE, MiniMotdActions.SET_TEXTS, MiniMotdActions.SET_END,
-                MiniMotdActions.HIDE_VANISHED, MiniMotdActions.RELOAD)) {
+                MiniMotdActions.RELOAD)) {
             String entry = "audit.entry.minimotd." + action.key().name().replace('.', '-');
             assertTrue(english.containsKey(entry + ".title"), entry);
             assertTrue(english.containsKey(entry + ".text"), entry);
@@ -57,8 +57,7 @@ class PluginFilesTest {
             }
         }
         for (String state : List.of("on", "off")) {
-            for (String key : List.of("minimotd.gui.maintenance.", "minimotd.gui.vanished.", "minimotd.audit.",
-                    "minimotd.result.maintenance-", "minimotd.result.vanished-")) {
+            for (String key : List.of("minimotd.gui.maintenance.", "minimotd.audit.", "minimotd.result.maintenance-")) {
                 assertTrue(english.containsKey(key + state), key + state);
             }
         }

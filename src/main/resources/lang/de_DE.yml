@@ -29,8 +29,6 @@ minimotd:
   result:
     maintenance-on: "<gray>Die Serverliste <green>zeigt</green> Wartung jetzt an."
     maintenance-off: "<gray>Die Serverliste zeigt Wartung <red>nicht mehr</red> an."
-    vanished-on: "<gray>Spieler im Vanish sind in der Serverliste jetzt <green>versteckt</green>."
-    vanished-off: "<gray>Spieler im Vanish sind in der Serverliste <red>nicht mehr versteckt</red>: Sie werden mitgezählt, und ihre Namen stehen dort."
     texts: "<gray>Der Wartungstext für die Serverliste ist <green>gespeichert</green>."
     end: "<gray>Voraussichtliches Ende der Wartung: <white>{0}</white> <dark_gray>(in {1})</dark_gray>"
     end-unknown: "<gray>Die Serverliste sagt nicht mehr, wann die Wartung endet."
@@ -45,7 +43,7 @@ minimotd:
     "on": "ein"
     "off": "aus"
   command:
-    usage: "[status|maintenance <on|off>|end <Zeit|none>|vanished <on|off>|reload]"
+    usage: "[status|maintenance <on|off>|end <Zeit|none>|reload]"
     description: "Wartung und Spielerzahl in der Serverliste, und MiniMOTD."
   gui:
     title: "<dark_aqua><bold>Serverliste"
@@ -101,8 +99,7 @@ minimotd:
       hint-1: "<dark_gray>Für ein eigenes lege ein PNG mit 64 x 64 Pixeln"
       hint-2: "<dark_gray>unter plugins/UniversalAdminMiniMOTD/{0} ab"
     vanished:
-      "on": "<green>Spieler im Vanish verstecken: an"
-      "off": "<red>Spieler im Vanish verstecken: aus"
+      name: "<aqua>Spieler im Vanish bleiben außen vor"
       hint: "<gray>Weder mitgezählt noch mit Namen aufgeführt"
       online: "<gray>Gerade im Vanish: <white>{0}"
     minimotd:
@@ -127,9 +124,6 @@ audit:
       maintenance-end:
         title: "Voraussichtliches Ende der Wartung"
         text: "{0} hat das voraussichtliche Ende der Wartung angegeben: {2}"
-      vanished-hide:
-        title: "Spieler im Vanish in der Serverliste"
-        text: "{0} hat das Verstecken von Spielern im Vanish in der Serverliste umgeschaltet: {2}"
       reload:
         title: "MiniMOTD neu geladen"
         text: "{0} hat MiniMOTD neu geladen"
@@ -153,6 +147,3 @@ settings:
         instead-of-player-count:
           name: "Wartung: statt der Spielerzahl"
           description: "Leer: Die Spielerzahl bleibt."
-      hide-vanished:
-        name: "Spieler im Vanish aus der Serverliste heraushalten"
-        description: "Sie werden weder mitgezählt noch mit Namen aufgeführt - auch nicht in dem, was MiniMOTD aus der Spielerzahl macht."

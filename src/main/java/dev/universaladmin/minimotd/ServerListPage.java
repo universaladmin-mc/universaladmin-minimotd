@@ -67,7 +67,7 @@ final class ServerListPage extends AbstractGuiPage {
         GuiRows.place(context.view(), viewer, 1, 0, GuiGlass.ORANGE, text("minimotd.gui.row.maintenance"),
                 List.of(showMaintenance(viewer), texts(viewer), end(viewer), GuiButton.display(icon())));
         GuiRows.place(context.view(), viewer, 2, 0, GuiGlass.LIGHT_BLUE, text("minimotd.gui.row.vanished"),
-                List.of(hideVanished(viewer)));
+                List.of(GuiButton.display(vanished())));
         GuiRows.place(context.view(), viewer, 3, 0, GuiGlass.YELLOW, text("minimotd.gui.row.minimotd"), miniMotd());
     }
 
@@ -132,24 +132,18 @@ final class ServerListPage extends AbstractGuiPage {
     // --- What can be changed -------------------------------------------------
 
     private GuiButton showMaintenance(Player viewer) {
-        return toggle(viewer, "maintenance", list.settings().get(MiniMotdSettings.MAINTENANCE), List.of(),
-                MiniMotdActions.MAINTENANCE_PERMISSION, MiniMotdActions.SHOW_MAINTENANCE);
+        boolean on = list.settings().get(MiniMotdSettings.MAINTENANCE);
+        return changing(viewer, MiniMotdActions.MAINTENANCE_PERMISSION, on ? Material.LIME_DYE : Material.GRAY_DYE,
+                text(on ? "minimotd.gui.maintenance.on" : "minimotd.gui.maintenance.off"),
+                List.of(text("minimotd.gui.maintenance.hint")),
+                on ? "minimotd.gui.click.off" : "minimotd.gui.click.on",
+                () -> run(viewer, MiniMotdActions.SHOW_MAINTENANCE, !on));
     }
 
-    private GuiButton hideVanished(Player viewer) {
-        return toggle(viewer, "vanished", list.settings().get(MiniMotdSettings.HIDE_VANISHED),
-                List.of(text("minimotd.gui.vanished.online", String.valueOf(list.vanishedOnline().getAsInt()))),
-                MiniMotdActions.VANISHED_PERMISSION, MiniMotdActions.HIDE_VANISHED);
-    }
-
-    private GuiButton toggle(Player viewer, String texts, boolean on, List<Component> more, PermissionNode permission,
-            ActionId action) {
-        List<Component> lore = new ArrayList<>();
-        lore.add(text("minimotd.gui." + texts + ".hint"));
-        lore.addAll(more);
-        return changing(viewer, permission, on ? Material.LIME_DYE : Material.GRAY_DYE,
-                text("minimotd.gui." + texts + (on ? ".on" : ".off")), lore,
-                on ? "minimotd.gui.click.off" : "minimotd.gui.click.on", () -> run(viewer, action, !on));
+    /** Only to look at: they are always left out. */
+    private GuiItem vanished() {
+        return GuiItem.of(Material.ENDER_EYE, text("minimotd.gui.vanished.name"), List.of(text("minimotd.gui.vanished.hint"),
+                text("minimotd.gui.vanished.online", String.valueOf(list.vanishedOnline().getAsInt()))));
     }
 
     private GuiButton texts(Player viewer) {

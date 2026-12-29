@@ -48,8 +48,6 @@ final class MiniMotdCommand extends BaseAdminCommand {
             status(invocation);
         } else if (what.equals("maintenance") && on.isPresent()) {
             invocation.run(MiniMotdActions.SHOW_MAINTENANCE, on.get());
-        } else if (what.equals("vanished") && on.isPresent()) {
-            invocation.run(MiniMotdActions.HIDE_VANISHED, on.get());
         } else if (what.equals("end") && invocation.argCount() > 1) {
             invocation.run(MiniMotdActions.SET_END, invocation.joinArgs(1));
         } else if (what.equals("reload")) {
@@ -69,8 +67,7 @@ final class MiniMotdCommand extends BaseAdminCommand {
         if (maintenance) {
             end(invocation);
         }
-        invocation.line(list.settings().get(MiniMotdSettings.HIDE_VANISHED)
-                ? "minimotd.gui.vanished.on" : "minimotd.gui.vanished.off");
+        invocation.line("minimotd.gui.vanished.online", String.valueOf(list.vanishedOnline().getAsInt()));
         list.miniMotd().version().ifPresentOrElse(
                 version -> invocation.line("minimotd.gui.minimotd.running", version),
                 () -> invocation.line("minimotd.gui.minimotd.missing"));
@@ -95,7 +92,6 @@ final class MiniMotdCommand extends BaseAdminCommand {
             arguments.put("status", MiniMotdActions.VIEW_PERMISSION);
             arguments.put("maintenance", MiniMotdActions.MAINTENANCE_PERMISSION);
             arguments.put("end", MiniMotdActions.END_PERMISSION);
-            arguments.put("vanished", MiniMotdActions.VANISHED_PERMISSION);
             arguments.put("reload", MiniMotdActions.RELOAD_PERMISSION);
             arguments.values().removeIf(permission -> !invocation.hasPermission(permission));
             return Arguments.matching(arguments.keySet(), invocation.currentArg());
@@ -104,7 +100,7 @@ final class MiniMotdCommand extends BaseAdminCommand {
             return List.of();
         }
         return switch (invocation.arg(0).orElse("").toLowerCase(Locale.ROOT)) {
-            case "maintenance", "vanished" -> Arguments.matching(SWITCH, invocation.currentArg());
+            case "maintenance" -> Arguments.matching(SWITCH, invocation.currentArg());
             case "end" -> Arguments.matching(END_EXAMPLES, invocation.currentArg());
             default -> List.of();
         };

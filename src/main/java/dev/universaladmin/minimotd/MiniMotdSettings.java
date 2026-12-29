@@ -18,10 +18,8 @@ final class MiniMotdSettings {
     static final SettingKey<String> LINE_2 = key("minimotd.maintenance.line-2");
     static final SettingKey<String> LINE_2_WITH_END = key("minimotd.maintenance.line-2-with-end");
     static final SettingKey<String> INSTEAD_OF_COUNT = key("minimotd.maintenance.instead-of-player-count");
-    static final SettingKey<Boolean> HIDE_VANISHED = key("minimotd.hide-vanished");
 
-    static final List<SettingKey<?>> ALL =
-            List.of(MAINTENANCE, LINE_1, LINE_2, LINE_2_WITH_END, INSTEAD_OF_COUNT, HIDE_VANISHED);
+    static final List<SettingKey<?>> ALL = List.of(MAINTENANCE, LINE_1, LINE_2, LINE_2_WITH_END, INSTEAD_OF_COUNT);
 
     private MiniMotdSettings() {
     }
@@ -42,10 +40,7 @@ final class MiniMotdSettings {
                 text(LINE_2_WITH_END, messages, "line-2-with-end", "The second line while the expected end is known. "
                         + "Empty: always the other one."),
                 text(INSTEAD_OF_COUNT, messages, "instead-of-player-count", "Stands where the player count is during "
-                        + "maintenance. Empty: the player count stays."),
-                SettingDefinition.builder(HIDE_VANISHED, SettingTypes.BOOLEAN, true)
-                        .description("Vanished players are neither counted nor listed by name in the server list.")
-                        .build());
+                        + "maintenance. Empty: the player count stays."));
     }
 
     private static SettingDefinition<String> text(SettingKey<String> key, MessageService messages, String name, String description) {

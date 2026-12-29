@@ -28,8 +28,6 @@ minimotd:
   result:
     maintenance-on: "<gray>The server list now <green>shows</green> maintenance."
     maintenance-off: "<gray>The server list <red>no longer shows</red> maintenance."
-    vanished-on: "<gray>Vanished players are now <green>hidden</green> from the server list."
-    vanished-off: "<gray>Vanished players are <red>no longer hidden</red> from the server list: they are counted, and their names are listed."
     texts: "<gray>The maintenance text for the server list is <green>saved</green>."
     end: "<gray>Expected end of the maintenance: <white>{0}</white> <dark_gray>(in {1})</dark_gray>"
     end-unknown: "<gray>The server list no longer says when the maintenance ends."
@@ -44,7 +42,7 @@ minimotd:
     "on": "on"
     "off": "off"
   command:
-    usage: "[status|maintenance <on|off>|end <time|none>|vanished <on|off>|reload]"
+    usage: "[status|maintenance <on|off>|end <time|none>|reload]"
     description: "Maintenance and player count in the server list, and MiniMOTD."
   gui:
     title: "<dark_aqua><bold>Server list"
@@ -100,8 +98,7 @@ minimotd:
       hint-1: "<dark_gray>For one of its own put a PNG of 64 x 64 pixels"
       hint-2: "<dark_gray>into plugins/UniversalAdminMiniMOTD/{0}"
     vanished:
-      "on": "<green>Hide vanished players: on"
-      "off": "<red>Hide vanished players: off"
+      name: "<aqua>Vanished players are left out"
       hint: "<gray>Neither counted nor listed by name"
       online: "<gray>Vanished right now: <white>{0}"
     minimotd:
@@ -126,9 +123,6 @@ audit:
       maintenance-end:
         title: "Expected end of the maintenance"
         text: "{0} set the expected end of the maintenance: {2}"
-      vanished-hide:
-        title: "Vanished players in the server list"
-        text: "{0} switched the hiding of vanished players in the server list {2}"
       reload:
         title: "MiniMOTD reloaded"
         text: "{0} reloaded MiniMOTD"
@@ -152,6 +146,3 @@ settings:
         instead-of-player-count:
           name: "Maintenance: instead of the player count"
           description: "Empty: the player count stays."
-      hide-vanished:
-        name: "Hide vanished players from the server list"
-        description: "They are neither counted nor listed by name - also in what MiniMOTD makes of the player count."

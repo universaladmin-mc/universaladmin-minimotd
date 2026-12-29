@@ -14,9 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Vanished players are neither counted nor listed by name in the server list.
   MiniMOTD's own player count options (fake players, "just x more", maximum)
   start from the corrected number.
+- Fits UniversalAdmin 2.0 to 2.4, which leave the server list alone, as well
+  as 2.5 and newer, which leave vanished players out themselves and show a
+  maintenance text of their own: with this extension its settings count.
 - A page "Server list" under `/admin`: the entry as players see it now and
-  during maintenance, the texts, the expected end, both switches, and a
-  button that reloads MiniMOTD. The same on the command line:
+  during maintenance, the texts, the expected end, the switch, and a button
+  that reloads MiniMOTD. The same on the command line:
   `/admin minimotd`. Every change has its own permission and is in the audit
   log.
 - English and German.

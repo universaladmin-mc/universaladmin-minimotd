@@ -11,7 +11,6 @@ import dev.universaladmin.core.UniversalAdmin;
 import dev.universaladmin.localization.MessageKey;
 import dev.universaladmin.permission.PermissionNode;
 import dev.universaladmin.settings.SettingChange;
-import dev.universaladmin.settings.SettingKey;
 import dev.universaladmin.settings.SettingParseException;
 import dev.universaladmin.settings.SettingsService;
 import java.time.Clock;
@@ -33,14 +32,12 @@ final class MiniMotdActions {
     static final ActionId SHOW_MAINTENANCE = id("maintenance.show");
     static final ActionId SET_TEXTS = id("maintenance.texts");
     static final ActionId SET_END = id("maintenance.end");
-    static final ActionId HIDE_VANISHED = id("vanished.hide");
     static final ActionId RELOAD = id("reload");
 
     static final PermissionNode VIEW_PERMISSION = node("view");
     static final PermissionNode MAINTENANCE_PERMISSION = node("maintenance");
     static final PermissionNode TEXTS_PERMISSION = node("texts");
     static final PermissionNode END_PERMISSION = node("end");
-    static final PermissionNode VANISHED_PERMISSION = node("vanished");
     static final PermissionNode RELOAD_PERMISSION = node("reload");
 
     private static final String MODULE = MiniMotdModule.ID.key().name();
@@ -57,23 +54,12 @@ final class MiniMotdActions {
     }
 
     static ActionDefinition<Boolean, List<SettingChange>> showMaintenance(UniversalAdmin platform) {
-        return switchOf(platform, SHOW_MAINTENANCE, MAINTENANCE_PERMISSION, MiniMotdSettings.MAINTENANCE, "maintenance",
-                "Maintenance text in the server list");
-    }
-
-    static ActionDefinition<Boolean, List<SettingChange>> hideVanished(UniversalAdmin platform) {
-        return switchOf(platform, HIDE_VANISHED, VANISHED_PERMISSION, MiniMotdSettings.HIDE_VANISHED, "vanished",
-                "Vanished players hidden from the server list");
-    }
-
-    private static ActionDefinition<Boolean, List<SettingChange>> switchOf(UniversalAdmin platform, ActionId id,
-            PermissionNode permission, SettingKey<Boolean> setting, String texts, String summary) {
-        return ActionDefinition.builder(new ChangeSettings<Boolean>(id, platform,
-                        on -> Map.of(setting.configPath(), Boolean.toString(on)),
-                        on -> MessageKey.of("minimotd.result." + texts + "-" + onOff(on))))
-                .permission(permission)
+        return ActionDefinition.builder(new ChangeSettings<Boolean>(SHOW_MAINTENANCE, platform,
+                        on -> Map.of(MiniMotdSettings.MAINTENANCE.configPath(), Boolean.toString(on)),
+                        on -> MessageKey.of("minimotd.result.maintenance-" + onOff(on))))
+                .permission(MAINTENANCE_PERMISSION)
                 .module(MODULE)
-                .auditSummary(on -> summary + ": " + onOff(on))
+                .auditSummary(on -> "Maintenance text in the server list: " + onOff(on))
                 .auditArgs(on -> List.of("text:minimotd.audit." + onOff(on)))
                 .auditDetails((on, result) -> changes(result))
                 .build();
