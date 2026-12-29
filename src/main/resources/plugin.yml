@@ -1,0 +1,8 @@
+name: UniversalAdminMiniMOTD
+version: '${version}'
+main: dev.universaladmin.minimotd.MiniMotdPlugin
+api-version: '1.21.7'
+description: MiniMOTD for UniversalAdmin - the server list shows maintenance and does not give vanished staff away.
+website: https://github.com/universaladmin-mc/universaladmin-minimotd
+depend: [UniversalAdmin]
+softdepend: [MiniMOTD]

@@ -1,0 +1,157 @@
+menu:
+  minimotd:
+    minimotd:
+      name: "<aqua>Server list"
+      description: "<gray>What players see in the server list: maintenance and player count"
+
+minimotd:
+  # What the settings start with, in the server's language. The reason is not
+  # in it: staff give it for each other. Who wants it there adds <reason>.
+  default:
+    line-1: "<gold><bold>Maintenance"
+    line-2: "<gray>We will be back soon."
+    line-2-with-end: "<gray>Back in about <white><remaining>"
+    instead-of-player-count: "<red>Maintenance"
+  # Filled in for <reason>, <end> and <remaining> if they are not known.
+  word:
+    no-reason: "we are working on the server"
+    no-end: "not known yet"
+  time:
+    minutes: "{0} min"
+    hours: "{0} h"
+    hours-minutes: "{0} h {1} min"
+    days: "{0} d"
+    days-hours: "{0} d {1} h"
+    # Java date patterns.
+    clock: "HH:mm"
+    date: "yyyy-MM-dd, HH:mm"
+  result:
+    maintenance-on: "<gray>The server list now <green>shows</green> maintenance."
+    maintenance-off: "<gray>The server list <red>no longer shows</red> maintenance."
+    vanished-on: "<gray>Vanished players are now <green>hidden</green> from the server list."
+    vanished-off: "<gray>Vanished players are <red>no longer hidden</red> from the server list: they are counted, and their names are listed."
+    texts: "<gray>The maintenance text for the server list is <green>saved</green>."
+    end: "<gray>Expected end of the maintenance: <white>{0}</white> <dark_gray>(in {1})</dark_gray>"
+    end-unknown: "<gray>The server list no longer says when the maintenance ends."
+    reload: "<gray>MiniMOTD has <green>read its files again</green>."
+  error:
+    not-saved: "<red>{0} could not be saved: {1}"
+    end: "<red><white>{0}</white> is not a time. Use a duration such as <white>2h30m</white>, a time of day such as <white>18:30</white>, or <white>none</white>."
+    no-maintenance: "<red>There is no maintenance at the moment. Switch it on first: <white>/admin maintenance on"
+    not-running: "<red>MiniMOTD is not running on this server."
+    reload: "<red>MiniMOTD could not be reloaded. It says: <white>{0}"
+  audit:
+    "on": "on"
+    "off": "off"
+  command:
+    usage: "[status|maintenance <on|off>|end <time|none>|vanished <on|off>|reload]"
+    description: "Maintenance and player count in the server list, and MiniMOTD."
+  gui:
+    title: "<dark_aqua><bold>Server list"
+    row:
+      list: "<aqua><bold>Entry in the server list"
+      maintenance: "<gold><bold>During maintenance"
+      vanished: "<aqua><bold>Vanished players"
+      minimotd: "<yellow><bold>MiniMOTD"
+    click:
+      "on": "<dark_gray>Click to switch on"
+      "off": "<dark_gray>Click to switch off"
+      edit: "<dark_gray>Click to change"
+      reload: "<dark_gray>Click to reload"
+    now:
+      name: "<aqua>What players see now"
+      count: "<gray>Players: <white>{0} / {1}"
+      count-hidden: "<gray>Players: <white>not shown"
+      instead: "<gray>Instead of the player count: <white>{0}"
+      names: "<gray>Names: <white>{0}"
+      no-names: "<gray>No names"
+      no-answer: "<red>The server does not answer to its own ping."
+      problem: "<dark_gray>{0}"
+      proxy-1: "<yellow>Players connect through a proxy."
+      proxy-2: "<yellow>They see its entry in the server list, not this one."
+    during:
+      name: "<gold>What players see during maintenance"
+      no-text: "<gray>The usual text"
+      count-stays: "<gray>The player count stays"
+      "on": "<red>There is maintenance now."
+      "off": "<gray>There is no maintenance at the moment."
+    maintenance:
+      "on": "<green>Show maintenance in the server list: on"
+      "off": "<red>Show maintenance in the server list: off"
+      hint: "<gray>For as long as this server or the network is in maintenance"
+    texts:
+      name: "<yellow>Maintenance text"
+      hint: "<gray>Two lines, and what stands in place of the player count"
+      help: "<gray>Colours: <white>\\<red>text</white> - filled in: <white>\\<reason></white> (what staff gave as the reason), <white>\\<remaining></white> (2 h 10 min), <white>\\<end></white> (18:30)"
+      line-1: "First line"
+      line-2: "Second line"
+      line-2-with-end: "Second line if the end is known (empty: the same)"
+      instead: "Instead of the player count (empty: leave the count)"
+    end:
+      name: "<yellow>Expected end"
+      known: "<gray>Expected end: <white>{0}</white> <dark_gray>(in {1})"
+      unknown: "<gray>Expected end: <white>unknown"
+      no-maintenance: "<gray>Only while there is maintenance"
+      prompt: "When is it over? For example 2h30m or 18:30. Empty: unknown"
+    icon:
+      name: "<yellow>Icon during maintenance"
+      own: "<gray>Now: <white>its own"
+      usual: "<gray>Now: <white>the usual one"
+      hint-1: "<dark_gray>For one of its own put a PNG of 64 x 64 pixels"
+      hint-2: "<dark_gray>into plugins/UniversalAdminMiniMOTD/{0}"
+    vanished:
+      "on": "<green>Hide vanished players: on"
+      "off": "<red>Hide vanished players: off"
+      hint: "<gray>Neither counted nor listed by name"
+      online: "<gray>Vanished right now: <white>{0}"
+    minimotd:
+      running: "<green>MiniMOTD {0} is running"
+      files-1: "<gray>It sets the usual text, icon and player limit:"
+      files-2: "<gray>plugins/MiniMOTD/main.conf"
+      missing: "<gray>MiniMOTD is not running"
+      missing-hint: "<gray>The usual text is the one from server.properties."
+    reload:
+      name: "<yellow>Reload MiniMOTD"
+      hint: "<gray>It reads its files again"
+
+audit:
+  entry:
+    minimotd:
+      maintenance-show:
+        title: "Maintenance in the server list"
+        text: "{0} switched the maintenance text in the server list {2}"
+      maintenance-texts:
+        title: "Maintenance text changed"
+        text: "{0} changed the maintenance text in the server list"
+      maintenance-end:
+        title: "Expected end of the maintenance"
+        text: "{0} set the expected end of the maintenance: {2}"
+      vanished-hide:
+        title: "Vanished players in the server list"
+        text: "{0} switched the hiding of vanished players in the server list {2}"
+      reload:
+        title: "MiniMOTD reloaded"
+        text: "{0} reloaded MiniMOTD"
+
+settings:
+  entry:
+    minimotd:
+      maintenance:
+        show:
+          name: "Show maintenance in the server list"
+          description: "For as long as maintenance is on, players see the maintenance text there and not the one of MiniMOTD."
+        line-1:
+          name: "Maintenance: first line"
+          description: "With colours in MiniMessage. <reason>, <end> and <remaining> are filled in."
+        line-2:
+          name: "Maintenance: second line"
+          description: "With colours in MiniMessage. <reason>, <end> and <remaining> are filled in."
+        line-2-with-end:
+          name: "Maintenance: second line if the end is known"
+          description: "Used while an expected end is set (/admin minimotd end 2h). Empty: always the other second line."
+        instead-of-player-count:
+          name: "Maintenance: instead of the player count"
+          description: "Empty: the player count stays."
+      hide-vanished:
+        name: "Hide vanished players from the server list"
+        description: "They are neither counted nor listed by name - also in what MiniMOTD makes of the player count."

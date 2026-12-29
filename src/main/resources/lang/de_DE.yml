@@ -1,0 +1,158 @@
+menu:
+  minimotd:
+    minimotd:
+      name: "<aqua>Serverliste"
+      description: "<gray>Was Spieler in der Serverliste sehen: Wartung und Spielerzahl"
+
+minimotd:
+  # Womit die Einstellungen anfangen, in der Sprache des Servers. Der Grund
+  # steht nicht darin: Das Team gibt ihn füreinander an. Wer ihn dort haben
+  # will, ergänzt <reason>.
+  default:
+    line-1: "<gold><bold>Wartungsarbeiten"
+    line-2: "<gray>Wir sind bald wieder da."
+    line-2-with-end: "<gray>Zurück in etwa <white><remaining>"
+    instead-of-player-count: "<red>Wartung"
+  # Steht für <reason>, <end> und <remaining>, wenn sie nicht bekannt sind.
+  word:
+    no-reason: "wir arbeiten am Server"
+    no-end: "noch offen"
+  time:
+    minutes: "{0} Min."
+    hours: "{0} Std."
+    hours-minutes: "{0} Std. {1} Min."
+    days: "{0} T."
+    days-hours: "{0} T. {1} Std."
+    # Muster für Java-Datumsangaben.
+    clock: "HH:mm"
+    date: "dd.MM.yyyy, HH:mm"
+  result:
+    maintenance-on: "<gray>Die Serverliste <green>zeigt</green> Wartung jetzt an."
+    maintenance-off: "<gray>Die Serverliste zeigt Wartung <red>nicht mehr</red> an."
+    vanished-on: "<gray>Spieler im Vanish sind in der Serverliste jetzt <green>versteckt</green>."
+    vanished-off: "<gray>Spieler im Vanish sind in der Serverliste <red>nicht mehr versteckt</red>: Sie werden mitgezählt, und ihre Namen stehen dort."
+    texts: "<gray>Der Wartungstext für die Serverliste ist <green>gespeichert</green>."
+    end: "<gray>Voraussichtliches Ende der Wartung: <white>{0}</white> <dark_gray>(in {1})</dark_gray>"
+    end-unknown: "<gray>Die Serverliste sagt nicht mehr, wann die Wartung endet."
+    reload: "<gray>MiniMOTD hat <green>seine Dateien neu eingelesen</green>."
+  error:
+    not-saved: "<red>{0} konnte nicht gespeichert werden: {1}"
+    end: "<red><white>{0}</white> ist keine Zeitangabe. Möglich sind eine Dauer wie <white>2h30m</white>, eine Uhrzeit wie <white>18:30</white> oder <white>none</white>."
+    no-maintenance: "<red>Gerade ist keine Wartung. Schalte sie zuerst ein: <white>/admin maintenance on"
+    not-running: "<red>MiniMOTD läuft auf diesem Server nicht."
+    reload: "<red>MiniMOTD konnte nicht neu geladen werden. Es meldet: <white>{0}"
+  audit:
+    "on": "ein"
+    "off": "aus"
+  command:
+    usage: "[status|maintenance <on|off>|end <Zeit|none>|vanished <on|off>|reload]"
+    description: "Wartung und Spielerzahl in der Serverliste, und MiniMOTD."
+  gui:
+    title: "<dark_aqua><bold>Serverliste"
+    row:
+      list: "<aqua><bold>Eintrag in der Serverliste"
+      maintenance: "<gold><bold>Während der Wartung"
+      vanished: "<aqua><bold>Spieler im Vanish"
+      minimotd: "<yellow><bold>MiniMOTD"
+    click:
+      "on": "<dark_gray>Klicken zum Einschalten"
+      "off": "<dark_gray>Klicken zum Ausschalten"
+      edit: "<dark_gray>Klicken zum Ändern"
+      reload: "<dark_gray>Klicken zum Neuladen"
+    now:
+      name: "<aqua>Das sehen Spieler jetzt"
+      count: "<gray>Spieler: <white>{0} / {1}"
+      count-hidden: "<gray>Spieler: <white>nicht angezeigt"
+      instead: "<gray>Statt der Spielerzahl: <white>{0}"
+      names: "<gray>Namen: <white>{0}"
+      no-names: "<gray>Keine Namen"
+      no-answer: "<red>Der Server antwortet auf seine eigene Anfrage nicht."
+      problem: "<dark_gray>{0}"
+      proxy-1: "<yellow>Spieler verbinden sich über einen Proxy."
+      proxy-2: "<yellow>Sie sehen dessen Eintrag in der Serverliste, nicht diesen."
+    during:
+      name: "<gold>Das sehen Spieler während der Wartung"
+      no-text: "<gray>Den üblichen Text"
+      count-stays: "<gray>Die Spielerzahl bleibt"
+      "on": "<red>Gerade ist Wartung."
+      "off": "<gray>Gerade ist keine Wartung."
+    maintenance:
+      "on": "<green>Wartung in der Serverliste anzeigen: an"
+      "off": "<red>Wartung in der Serverliste anzeigen: aus"
+      hint: "<gray>Solange dieser Server oder das Netzwerk in Wartung ist"
+    texts:
+      name: "<yellow>Wartungstext"
+      hint: "<gray>Zwei Zeilen und was statt der Spielerzahl dasteht"
+      help: "<gray>Farben: <white>\\<red>Text</white> - eingesetzt werden: <white>\\<reason></white> (der Grund, den das Team angegeben hat), <white>\\<remaining></white> (2 Std. 10 Min.), <white>\\<end></white> (18:30)"
+      line-1: "Erste Zeile"
+      line-2: "Zweite Zeile"
+      line-2-with-end: "Zweite Zeile, wenn das Ende bekannt ist (leer: dieselbe)"
+      instead: "Statt der Spielerzahl (leer: Spielerzahl bleibt)"
+    end:
+      name: "<yellow>Voraussichtliches Ende"
+      known: "<gray>Voraussichtliches Ende: <white>{0}</white> <dark_gray>(in {1})"
+      unknown: "<gray>Voraussichtliches Ende: <white>unbekannt"
+      no-maintenance: "<gray>Nur während einer Wartung"
+      prompt: "Wann ist sie vorbei? Zum Beispiel 2h30m oder 18:30. Leer: unbekannt"
+    icon:
+      name: "<yellow>Icon während der Wartung"
+      own: "<gray>Jetzt: <white>ein eigenes"
+      usual: "<gray>Jetzt: <white>das übliche"
+      hint-1: "<dark_gray>Für ein eigenes lege ein PNG mit 64 x 64 Pixeln"
+      hint-2: "<dark_gray>unter plugins/UniversalAdminMiniMOTD/{0} ab"
+    vanished:
+      "on": "<green>Spieler im Vanish verstecken: an"
+      "off": "<red>Spieler im Vanish verstecken: aus"
+      hint: "<gray>Weder mitgezählt noch mit Namen aufgeführt"
+      online: "<gray>Gerade im Vanish: <white>{0}"
+    minimotd:
+      running: "<green>MiniMOTD {0} läuft"
+      files-1: "<gray>Von dort kommen Text, Icon und Spielerlimit sonst:"
+      files-2: "<gray>plugins/MiniMOTD/main.conf"
+      missing: "<gray>MiniMOTD läuft nicht"
+      missing-hint: "<gray>Der übliche Text ist der aus der server.properties."
+    reload:
+      name: "<yellow>MiniMOTD neu laden"
+      hint: "<gray>Es liest seine Dateien neu ein"
+
+audit:
+  entry:
+    minimotd:
+      maintenance-show:
+        title: "Wartung in der Serverliste"
+        text: "{0} hat den Wartungstext in der Serverliste umgeschaltet: {2}"
+      maintenance-texts:
+        title: "Wartungstext geändert"
+        text: "{0} hat den Wartungstext in der Serverliste geändert"
+      maintenance-end:
+        title: "Voraussichtliches Ende der Wartung"
+        text: "{0} hat das voraussichtliche Ende der Wartung angegeben: {2}"
+      vanished-hide:
+        title: "Spieler im Vanish in der Serverliste"
+        text: "{0} hat das Verstecken von Spielern im Vanish in der Serverliste umgeschaltet: {2}"
+      reload:
+        title: "MiniMOTD neu geladen"
+        text: "{0} hat MiniMOTD neu geladen"
+
+settings:
+  entry:
+    minimotd:
+      maintenance:
+        show:
+          name: "Wartung in der Serverliste anzeigen"
+          description: "Solange Wartung ist, sehen Spieler dort den Wartungstext und nicht den von MiniMOTD."
+        line-1:
+          name: "Wartung: erste Zeile"
+          description: "Mit Farben in MiniMessage. <reason>, <end> und <remaining> werden eingesetzt."
+        line-2:
+          name: "Wartung: zweite Zeile"
+          description: "Mit Farben in MiniMessage. <reason>, <end> und <remaining> werden eingesetzt."
+        line-2-with-end:
+          name: "Wartung: zweite Zeile, wenn das Ende bekannt ist"
+          description: "Gilt, solange ein voraussichtliches Ende gesetzt ist (/admin minimotd end 2h). Leer: immer die andere zweite Zeile."
+        instead-of-player-count:
+          name: "Wartung: statt der Spielerzahl"
+          description: "Leer: Die Spielerzahl bleibt."
+      hide-vanished:
+        name: "Spieler im Vanish aus der Serverliste heraushalten"
+        description: "Sie werden weder mitgezählt noch mit Namen aufgeführt - auch nicht in dem, was MiniMOTD aus der Spielerzahl macht."
