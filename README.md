@@ -1,3 +1,5 @@
+<img src="assets/icon.png" alt="UniversalAdmin MiniMOTD" width="96" align="right">
+
 # UniversalAdmin MiniMOTD
 
 [![Build](https://github.com/universaladmin-mc/universaladmin-minimotd/actions/workflows/build.yml/badge.svg)](https://github.com/universaladmin-mc/universaladmin-minimotd/actions/workflows/build.yml)
