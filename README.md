@@ -106,9 +106,11 @@ UniversalAdmin's `/admin maintenance`.
 
 With UniversalAdmin 2.6 or newer the
 [staff ranks](https://universaladmin-mc.github.io/UniversalAdmin/user/team/#in-the-extensions)
-bring them along: admins have all but the last one, owners that one as well.
-Before that, give them out with your permission plugin. How many players are
-vanished is only shown to those who see them anyway
+bring them along: admins have all but the last one, owners that one as well. On
+an updated server that starts once `ranks.rights-version` is `"2.6"`. Before
+that, give them out with your permission plugin.
+
+How many players are vanished is only shown to those who see them anyway
 (`universaladmin.bypass.vanish`).
 
 ## Settings
